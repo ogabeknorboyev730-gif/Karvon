@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Karvon — Ipak yoʻli poygasi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
+<style>
+:root{--bg:#E8F1F3;--sf:#fff;--ink:#0B2239;--mut:#52677B;--line:#CBDADF;--lapis:#1B4F9C;--turq:#0E9A9A;--saf:#E89B00;--anor:#B3263E}
+@media(prefers-color-scheme:dark){:root{--bg:#09151F;--sf:#12263A;--ink:#E6EFF7;--mut:#93A9BD;--line:#244058;--lapis:#5B8FE0;--turq:#2CC0BE;--saf:#F2B233;--anor:#E5586D}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Onest,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+h1,h2{font-family:Unbounded,Onest,sans-serif;margin:0;line-height:1.15}
+h1{font-size:34px;font-weight:800}h2{font-size:20px;font-weight:600}
+.sub,.hint{color:var(--mut)}.hint{font-size:14px;margin:10px 0}
+.card{background:var(--sf);border:1.5px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:10px;padding:11px 16px;background:var(--lapis);color:#fff}
+button.g{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button.x{background:transparent;color:var(--anor);border:1.5px solid var(--line)}
+button.s{padding:6px 12px;font-size:14px}
+button:disabled{cursor:default}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--sf);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px}
+textarea{min-height:100px}
+:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sp{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.code{font-family:Unbounded,sans-serif;font-size:56px;font-weight:800;letter-spacing:6px;color:var(--lapis)}
+.track{height:36px;border-bottom:3px dashed var(--line);position:relative;margin:10px 0 6px}
+.track span{position:absolute;bottom:-4px;font-size:26px;transform:translateX(-50%);left:0}
+.stats{display:flex;justify-content:space-between;font-weight:700;color:var(--mut)}
+.q{font-family:Unbounded,Onest,sans-serif;font-weight:600;font-size:20px;line-height:1.3;margin:18px 0}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--sf);color:var(--ink);border:2px solid var(--line);margin-bottom:10px;padding:13px;border-radius:12px}
+.opt b{width:30px;height:30px;border-radius:50%;background:var(--lapis);color:#fff;display:grid;place-items:center;flex:none;font-size:14px}
+.opt.sel{border-color:var(--lapis);box-shadow:0 0 0 3px var(--lapis)}
+.opt.right{border-color:var(--turq);box-shadow:0 0 0 3px var(--turq)}
+.opt.wrong{border-color:var(--anor)}.opt.dim{opacity:.5}
+.res{display:flex;justify-content:space-between;font-weight:700;padding:12px 14px;border-radius:12px;margin:12px 0;color:#fff}
+.res.ok{background:var(--turq)}.res.no{background:var(--anor)}
+.lane{margin:14px 0}.lane .sp{font-weight:700;margin-bottom:4px}
+.rd{height:14px;background:var(--line);border-radius:99px;position:relative}
+.rd i{display:block;height:100%;background:linear-gradient(90deg,var(--lapis),var(--turq));border-radius:99px;transition:width .6s}
+.rd em{position:absolute;top:-12px;transform:translateX(-80%);font-style:normal;font-size:22px;transition:left .6s}
+.cities{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.chips span{display:inline-block;background:var(--sf);border:1.5px solid var(--line);border-radius:99px;padding:3px 12px;margin:0 6px 6px 0;font-size:14px}
+.qi{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.qi:first-child{border-top:0}.qi small{display:block;color:var(--turq)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;z-index:9}
+a{color:var(--lapis)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+let T=LS.g('kt')||'',P=null,V=null,ES=null,role='',raf=0,sets=[],ed=null,H='';
+try{P=JSON.parse(LS.g('kp')||'null')}catch(e){}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+async function api(u,b,m){
+  const r=await fetch(u,{method:m||(b?'POST':'GET'),headers:{'content-type':'application/json','x-token':T},body:b?JSON.stringify(b):undefined});
+  const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.e||'Xatolik');e.code=r.status;throw e}return j}
+const fail=e=>toast(e.message||'Xatolik');
+
+/* ---------- ulanish ---------- */
+function connect(){
+  if(ES)ES.close();
+  const q=role==='h'?`code=${H}&t=${T}`:`code=${P.code}&pid=${P.pid}`;
+  ES=new EventSource('/api/stream?'+q);
+  ES.onmessage=e=>{V=JSON.parse(e.data);V.at=performance.now();draw()};
+  ES.onerror=()=>{if(ES&&ES.readyState===2){ES=null;toast('Poyga tugagan yoki topilmadi');if(role==='p'){LS.s('kp');P=null;landing()}else adminHome()}};
+}
+function leave(){if(ES){ES.close();ES=null}cancelAnimationFrame(raf)}
+
+/* ---------- ishtirokchi ---------- */
+function landing(){
+  leave();role='';
+  app.innerHTML=`<h1>Karvon</h1><p class="sub">Ipak yoʻli boʻylab savollar poygasi. Tez va toʻgʻri javob — koʻproq kilometr.</p>
+  <div class="card"><label class="f" for="cd">Poyga kodi</label><input id="cd" inputmode="numeric" maxlength="4" placeholder="4 xonali kod" autocomplete="off">
+  <div style="margin-top:12px"><button id="jn">Karvonga qoʻshilish</button></div></div>
+  <p class="hint"><a href="#admin" id="ad">Ustoz kirishi</a></p>`;
+  $('#ad').onclick=e=>{e.preventDefault();adminEntry()};
+  $('#jn').onclick=async()=>{try{const code=$('#cd').value.trim(),j=await api('/api/join',{code});P={code,pid:j.pid};LS.s('kp',JSON.stringify(P));role='p';connect()}catch(e){fail(e)}};
+}
+function nameForm(){
+  if($('#nm'))return;
+  app.innerHTML=`<h2>Karvoningizni nomlang</h2><p class="sub">Poygada shu ism bilan koʻrinasiz. Ism yozmasdan davom etib boʻlmaydi.</p>
+  <div class="card"><label class="f" for="nm">Ismingiz</label><input id="nm" maxlength="20" autocomplete="off">
+  <div style="margin-top:12px"><button id="ok">Davom etish</button></div></div>`;
+  $('#nm').focus();
+  const go=async()=>{try{await api('/api/name',{code:P.code,pid:P.pid,name:$('#nm').value})}catch(e){fail(e)}};
+  $('#ok').onclick=go;$('#nm').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+const bar=()=>`<div class="sp"><h2>${esc(V.name)}</h2><span class="hint">${V.qi+1>0?`Savol ${V.qi+1}/${V.total}`:''}</span></div>`;
+function lanes(){
+  const mx=V.total*1000;
+  return `<div>${V.top.map((x,i)=>{const w=Math.max(2,Math.min(100,x.s/mx*100));
+    return `<div class="lane"><div class="sp"><span>${['🥇','🥈','🥉','4.','5.'][i]} ${esc(x.n)}</span><span>${x.s} km</span></div>
+    <div class="rd"><i style="width:${w}%"></i><em style="left:${w}%">🐪</em></div></div>`}).join('')}
+  <div class="cities"><span>Xiva</span><span>Buxoro</span><span>Samarqand</span><span>Toshkent</span></div></div>`;
+}
+function tick(){
+  const f=()=>{const l=Math.max(0,V.left-(performance.now()-V.at)),e=$('#tl');if(!e)return;
+    e.textContent=Math.ceil(l/1000)+' soniya';const c=$('#cm');if(c)c.style.left=Math.min(100,(1-l/V.lim)*100)+'%';
+    if(l>0)raf=requestAnimationFrame(f)};f();
+}
+const opts=(cls,dis)=>V.o.map((t,i)=>`<button class="opt ${cls(i)}" data-i="${i}" ${dis?'disabled':''}><b>${'ABCD'[i]}</b>${esc(t)}</button>`).join('');
+function pLobby(){app.innerHTML=`${bar()}<div class="card"><h2>Karvon yoʻlga tayyor, ${esc(V.me.n)}!</h2><p class="sub">Ustoz poygani boshlashini kuting. Hozir ${V.count} ta karvon qoʻshilgan. Barchaning boshlangʻich ballari: 0 km.</p></div>`}
+function pQ(){
+  const m=V.me,d=m.c!=null;
+  app.innerHTML=`${bar()}<div class="track"><span id="cm">🐪</span></div><div class="stats"><span id="tl"></span><span>${m.s} km</span></div>
+  <p class="q">${esc(V.q)}</p>${opts(i=>m.c===i?'sel':'',d)}
+  <p class="hint">${d?'Javob qabul qilindi. Boshqalar kutilmoqda…':'Qanchalik tez javob bersangiz, shuncha koʻp km.'}</p>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=async()=>{try{await api('/api/answer',{code:P.code,pid:P.pid,c:+b.dataset.i})}catch(e){fail(e)}});
+  tick();
+}
+function pRev(){
+  const m=V.me,ok=m.c===V.c;
+  app.innerHTML=`${bar()}<p class="q">${esc(V.q)}</p>${opts(i=>i===V.c?'right':i===m.c?'wrong':'dim',true)}
+  <div class="res ${ok?'ok':'no'}"><span>${m.c==null?'Javob bermadingiz':ok?'Toʻgʻri!':'Xato'}</span><span>+${m.g} km</span></div>
+  <p class="hint">Sizning oʻrningiz: ${m.rank}-oʻrin, jami ${m.s} km. Keyingi savolni ustoz ochadi.</p><h2 style="margin-top:18px">Yetakchilar</h2>${lanes()}`;
+}
+function pFin(){
+  const m=V.me;
+  app.innerHTML=`<h1>Poyga yakunlandi</h1><p class="sub">${esc(V.name)}</p><h2 style="margin-top:20px">Eng yaxshi beshlik</h2>${lanes()}
+  <div class="card"><b>${esc(m.n)}</b>: ${m.rank}-oʻrin, ${m.s} km</div><button id="nw">Bosh sahifa</button>`;
+  $('#nw').onclick=()=>{LS.s('kp');P=null;landing()};
+}
+
+/* ---------- ustoz ---------- */
+function adminEntry(){
+  if(!T)return adminLogin();
+  api('/api/sets').then(j=>{sets=j.sets;adminHome()}).catch(()=>{T='';LS.s('kt');adminLogin()});
+}
+function adminLogin(){
+  leave();role='a';
+  app.innerHTML=`<h2>Ustoz kirishi</h2><div class="card"><label class="f" for="pw">Parol</label><input id="pw" type="password" autocomplete="current-password">
+  <div class="row" style="margin-top:12px"><button id="lg">Kirish</button><button class="g" id="bk">Orqaga</button></div></div>
+  <p class="hint">Yangi qurilmada ham shu parol bilan kirasiz — qurilma eslab qolinadi.</p>`;
+  const go=async()=>{try{const j=await api('/api/login',{password:$('#pw').value});T=j.token;LS.s('kt',T);adminEntry()}catch(e){fail(e)}};
+  $('#lg').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()};$('#bk').onclick=landing;
+}
+const persist=()=>api('/api/sets',{sets},'PUT').then(j=>{sets=j.sets}).catch(fail);
+function adminHome(){
+  leave();role='a';
+  app.innerHTML=`<div class="sp"><h1 style="font-size:26px">Ustoz paneli</h1><div class="row"><button class="g s" id="lo">Chiqish</button></div></div>
+  <div class="row" style="margin:14px 0"><button id="nw">Yangi mavzu</button></div>
+  ${sets.length?sets.map(s=>`<div class="card"><div class="sp"><div><b>${esc(s.name)}</b><div class="hint" style="margin:0">${s.qs.length} ta savol</div></div></div>
+  <div class="row" style="margin-top:10px"><button data-st="${s.id}" ${s.qs.length?'':'disabled'}>Poygani boshlash</button><button class="g" data-e="${s.id}">Tahrirlash</button><button class="x" data-d="${s.id}">Oʻchirish</button></div></div>`).join(''):'<p class="sub">Hali mavzu yoʻq. Birinchisini yarating.</p>'}
+  <label class="f" for="lim">Har savolga vaqt (soniya)</label><input id="lim" type="number" min="8" max="60" value="20" style="max-width:120px">`;
+  $('#lo').onclick=()=>{T='';LS.s('kt');landing()};
+  $('#nw').onclick=async()=>{sets.unshift({id:'n'+Date.now(),name:'Yangi mavzu',qs:[]});await persist();ed=sets[0].id;editor()};
+  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ed=b.dataset.e;editor()});
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{if(confirm('Mavzu oʻchirilsinmi?')){sets=sets.filter(s=>s.id!==b.dataset.d);await persist();adminHome()}});
+  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{try{const j=await api('/api/match',{setId:b.dataset.st,lim:+$('#lim').value});H=j.code;role='h';connect()}catch(e){fail(e)}});
+}
+function editor(){
+  const s=sets.find(x=>x.id===ed);if(!s)return adminHome();
+  app.innerHTML=`<div class="sp"><h2>Mavzuni tahrirlash</h2><button class="g s" id="bk">Orqaga</button></div>
+  <div class="card"><label class="f" for="nm">Mavzu nomi</label><input id="nm" value="${esc(s.name)}">
+  <h2 style="font-size:16px;margin-top:18px">Savollar (${s.qs.length})</h2>
+  ${s.qs.map((q,i)=>`<div class="qi"><div>${esc(q.q)}<small>${esc(q.o[q.a])}</small></div><button class="x s" data-x="${i}">Oʻchirish</button></div>`).join('')||'<p class="sub">Savol yoʻq.</p>'}</div>
+  <div class="card"><h2 style="font-size:16px">Savol qoʻshish</h2><label class="f" for="qq">Savol</label><input id="qq">
+  ${[0,1,2,3].map(i=>`<div class="row" style="margin-top:8px"><input type="radio" name="ok" value="${i}" ${i?'':'checked'} style="width:22px;height:22px" aria-label="Toʻgʻri javob ${'ABCD'[i]}"><input id="o${i}" placeholder="Variant ${'ABCD'[i]}" style="flex:1;width:auto"></div>`).join('')}
+  <p class="hint">Toʻgʻri variantning yonidagi doirachani belgilang.</p><button id="ad">Savolni qoʻshish</button></div>
+  <div class="card"><h2 style="font-size:16px">Koʻp savolni birdan qoʻshish</h2><p class="hint">Har qatorga: Savol | toʻgʻri javob | xato 1 | xato 2 | xato 3</p>
+  <textarea id="bulk"></textarea><div style="margin-top:10px"><button class="g" id="bd">Roʻyxatni qoʻshish</button></div></div>`;
+  $('#bk').onclick=adminHome;
+  $('#nm').onchange=async e=>{s.name=e.target.value||'Nomsiz mavzu';await persist()};
+  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{s.qs.splice(+b.dataset.x,1);await persist();editor()});
+  $('#ad').onclick=async()=>{const q=$('#qq').value.trim(),o=[0,1,2,3].map(i=>$('#o'+i).value.trim());
+    if(!q||o.some(x=>!x))return toast('Savol va 4 ta variantni toʻldiring');
+    s.qs.push({q,o,a:+document.querySelector('[name=ok]:checked').value});await persist();editor()};
+  $('#bd').onclick=async()=>{let n=0;$('#bulk').value.split('\n').forEach(l=>{const p=l.split('|').map(x=>x.trim());
+    if(p.length>=5&&p.slice(0,5).every(Boolean)){s.qs.push({q:p[0],o:p.slice(1,5),a:0});n++}});
+    if(!n)return toast('Format notoʻgʻri: 5 ta boʻlak kerak');await persist();editor();toast(n+' ta savol qoʻshildi')};
+}
+const act=a=>api('/api/host',{code:H,action:a}).catch(fail);
+function host(){
+  const head=`<div class="sp"><h2>${esc(V.name)}</h2><span class="hint">${V.qi>=0?`Savol ${V.qi+1}/${V.total}`:''}</span></div>`;
+  if(V.state==='lobby'){
+    app.innerHTML=`${head}<div class="card"><p class="sub" style="margin:0">Ishtirokchilar shu kodni kiritadi:</p><div class="code">${V.code}</div></div>
+    <p><b>${V.count}</b> ta karvon qoʻshildi</p><div class="chips">${V.names.map(n=>`<span>${esc(n)}</span>`).join('')}</div>
+    <div class="row" style="margin-top:14px"><button id="go" ${V.count?'':'disabled'}>Poygani boshlash</button><button class="x" id="en">Bekor qilish</button></div>`;
+    $('#go').onclick=()=>act('next');
+  }else if(V.state==='question'){
+    app.innerHTML=`${head}<div class="track"><span id="cm">🐪</span></div><div class="stats"><span id="tl"></span><span>Javob berdi: ${V.ans}/${V.count}</span></div>
+    <p class="q">${esc(V.q)}</p>${opts(()=>'',true)}<button id="rv">Hozir yakunlash</button>`;
+    $('#rv').onclick=()=>act('reveal');tick();
+  }else if(V.state==='reveal'){
+    const last=V.qi+1>=V.total;
+    app.innerHTML=`${head}<p class="q">${esc(V.q)}</p>${opts(i=>i===V.c?'right':'dim',true)}<h2 style="margin:18px 0 0">Yetakchilar</h2>${lanes()}
+    <div class="row"><button id="nx">${last?'Natijalarni chiqarish':'Keyingi savol'}</button><button class="x" id="en">Tugatish</button></div>`;
+    $('#nx').onclick=()=>act('next');
+  }else{
+    app.innerHTML=`<h1>Poyga yakunlandi</h1><p class="sub">${esc(V.name)}</p><h2 style="margin-top:20px">Eng yaxshi beshlik</h2>${lanes()}<button id="bk">Ustoz paneliga qaytish</button>`;
+    $('#bk').onclick=()=>{leave();adminHome()};
+  }
+  const en=$('#en');if(en)en.onclick=()=>{if(confirm('Poyga tugatilsinmi?'))act('end')};
+}
+
+function draw(){
+  cancelAnimationFrame(raf);
+  if(role==='h')return host();
+  if(!V.me||!V.me.n)return nameForm();
+  ({lobby:pLobby,question:pQ,reveal:pRev,final:pFin})[V.state]();
+}
+if(location.hash==='#admin')adminEntry();
+else if(P){role='p';connect()}
+else landing();
+</script>
+</body>
+</html>
